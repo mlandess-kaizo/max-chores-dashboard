@@ -22,13 +22,18 @@ export async function POST(req: Request) {
     bcrypt.hash(childPassword, 12),
   ])
 
-  const created = await db
-    .insert(users)
-    .values([
-      { name: parentName || 'Parent', email: parentEmail, passwordHash: parentHash, role: 'parent' },
-      { name: childName || 'Child', email: childEmail, passwordHash: childHash, role: 'child' },
-    ])
-    .returning({ id: users.id, name: users.name, email: users.email, role: users.role })
+  try {
+    const created = await db
+      .insert(users)
+      .values([
+        { name: parentName || 'Parent', email: parentEmail, passwordHash: parentHash, role: 'parent' },
+        { name: childName || 'Child', email: childEmail, passwordHash: childHash, role: 'child' },
+      ])
+      .returning({ id: users.id, name: users.name, email: users.email, role: users.role })
 
-  return NextResponse.json({ message: 'Accounts created', users: created }, { status: 201 })
+    return NextResponse.json({ message: 'Accounts created', users: created }, { status: 201 })
+  } catch (err) {
+    const message = err instanceof Error ? err.message : 'Database error'
+    return NextResponse.json({ error: message }, { status: 500 })
+  }
 }
