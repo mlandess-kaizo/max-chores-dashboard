@@ -14,7 +14,7 @@ export const chores = pgTable('chores', {
   title: text('title').notNull(),
   description: text('description'),
   points: integer('points').notNull().default(1),
-  frequency: text('frequency').$type<'once' | 'daily' | 'weekly'>().notNull().default('once'),
+  frequency: text('frequency').$type<'once' | 'daily' | 'weekly' | 'bimonthly' | 'monthly' | 'quarterly' | 'annually'>().notNull().default('once'),
   isActive: boolean('is_active').notNull().default(true),
   createdAt: timestamp('created_at').notNull().defaultNow(),
   createdBy: text('created_by').references(() => users.id),

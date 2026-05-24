@@ -8,7 +8,7 @@ type Chore = {
   title: string
   description: string | null
   points: number
-  frequency: 'once' | 'daily' | 'weekly'
+  frequency: 'once' | 'daily' | 'weekly' | 'bimonthly' | 'monthly' | 'quarterly' | 'annually'
 }
 
 type CompletionRow = {
@@ -21,9 +21,19 @@ type CompletionRow = {
   chore: { title: string; points: number }
 }
 
-const FREQ_OPTIONS = ['once', 'daily', 'weekly'] as const
+const FREQ_OPTIONS = ['once', 'daily', 'weekly', 'bimonthly', 'monthly', 'quarterly', 'annually'] as const
 
-type Frequency = 'once' | 'daily' | 'weekly'
+const FREQ_LABEL: Record<string, string> = {
+  once: 'One-time',
+  daily: 'Daily',
+  weekly: 'Weekly',
+  bimonthly: 'Bi-Monthly',
+  monthly: 'Monthly',
+  quarterly: 'Quarterly',
+  annually: 'Annually',
+}
+
+type Frequency = 'once' | 'daily' | 'weekly' | 'bimonthly' | 'monthly' | 'quarterly' | 'annually'
 const EMPTY_FORM = { title: '', description: '', points: 1, frequency: 'once' as Frequency }
 
 export default function ParentDashboard() {
@@ -254,7 +264,7 @@ export default function ParentDashboard() {
                       className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-violet-400"
                     >
                       {FREQ_OPTIONS.map((f) => (
-                        <option key={f} value={f}>{f.charAt(0).toUpperCase() + f.slice(1)}</option>
+                        <option key={f} value={f}>{FREQ_LABEL[f]}</option>
                       ))}
                     </select>
                   </div>

@@ -8,7 +8,7 @@ type Chore = {
   title: string
   description: string | null
   points: number
-  frequency: 'once' | 'daily' | 'weekly'
+  frequency: 'once' | 'daily' | 'weekly' | 'bimonthly' | 'monthly' | 'quarterly' | 'annually'
 }
 
 type CompletionRow = {
@@ -21,11 +21,23 @@ type CompletionRow = {
   chore: { title: string; points: number }
 }
 
-const FREQ_LABEL: Record<string, string> = { once: 'One-time', daily: 'Daily', weekly: 'Weekly' }
+const FREQ_LABEL: Record<string, string> = {
+  once: 'One-time',
+  daily: 'Daily',
+  weekly: 'Weekly',
+  bimonthly: 'Bi-Monthly',
+  monthly: 'Monthly',
+  quarterly: 'Quarterly',
+  annually: 'Annually',
+}
 const FREQ_COLOR: Record<string, string> = {
   once: 'bg-gray-100 text-gray-600',
   daily: 'bg-blue-100 text-blue-700',
   weekly: 'bg-green-100 text-green-700',
+  bimonthly: 'bg-teal-100 text-teal-700',
+  monthly: 'bg-purple-100 text-purple-700',
+  quarterly: 'bg-orange-100 text-orange-700',
+  annually: 'bg-red-100 text-red-700',
 }
 
 export default function ChildDashboard() {
