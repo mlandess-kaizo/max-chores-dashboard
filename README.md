@@ -1,36 +1,79 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Chore Dashboard
 
-## Getting Started
+Family chore tracker with parent approval and points system. Built with Next.js, Auth.js, Drizzle ORM, and Neon Postgres.
 
-First, run the development server:
+## Setup (do this once)
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+### 1. Create a Neon database
+
+1. Go to [neon.tech](https://neon.tech) and sign up (free)
+2. Create a new project
+3. Copy the **connection string** (starts with `postgres://...`)
+
+### 2. Configure environment variables
+
+Edit `.env.local` and fill in:
+
+```
+DATABASE_URL=postgres://...   ← paste your Neon connection string
+AUTH_SECRET=...               ← generate at https://generate-secret.vercel.app/32
+SETUP_DISABLED=false
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### 3. Create the database tables
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+npm run db:push
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+### 4. Create family accounts
 
-## Learn More
+Start the dev server:
+```bash
+npm run dev
+```
 
-To learn more about Next.js, take a look at the following resources:
+Then send this request (e.g. in a terminal or via Postman):
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```bash
+curl -X POST http://localhost:3000/api/setup \
+  -H "Content-Type: application/json" \
+  -d '{
+    "parentName": "Mom",
+    "parentEmail": "mom@family.com",
+    "parentPassword": "choose-a-password",
+    "childName": "Max",
+    "childEmail": "max@family.com",
+    "childPassword": "choose-a-password"
+  }'
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+After this succeeds, set `SETUP_DISABLED=true` in `.env.local` to lock the endpoint.
 
-## Deploy on Vercel
+### 5. Done locally — go to http://localhost:3000
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+---
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Deploy to Vercel
+
+1. Push this repo to GitHub
+2. Import the repo in [vercel.com/new](https://vercel.com/new)
+3. In Vercel project settings → **Environment Variables**, add:
+   - `DATABASE_URL` (same Neon string)
+   - `AUTH_SECRET` (same secret)
+   - `SETUP_DISABLED=true`
+4. Deploy — Vercel auto-builds on every push
+
+---
+
+## How it works
+
+| Role | Can do |
+|------|--------|
+| **Parent** | Add / edit / remove chores, approve or reject completions, see all history |
+| **Child** | View chores, mark them done (goes to approval queue), see earned points |
+
+Chore frequencies:
+- **Once** — completed once ever
+- **Daily** — resets each day, can be done again the next day
+- **Weekly** — resets each Monday
